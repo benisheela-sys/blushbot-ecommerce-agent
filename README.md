@@ -1,1 +1,86 @@
-# blushbot-ecommerce-agent
+# 🌸 BlushBot — Smart Cosmetic Store & Support Agent
+
+**Live Application:** [https://blushbot.benisheela.tech](https://blushbot.benisheela.tech)
+
+BlushBot is an end-to-end AI-powered E-Commerce Storefront and Customer Support system built with **CrewAI**, **FastAPI**, **Streamlit**, **SQLite (`store.db`)**, and **FAISS RAG**. It combines a hierarchical multi-agent workflow with input/output scope guardrails, automated Excel (`.xlsx`) invoicing, SMTP email notifications, and long-term conversation memory.
+
+---
+
+## Key Features
+
+- **Multi-Agent Architecture (CrewAI):**
+  - **Order Agent:** Handles cosmetic product discovery, live inventory checks, shopping cart operations (`view`, `add`, `remove`, `clear`), order placement/merging, order status tracking, and cancellations with automatic stock restoration in `store.db`.
+  - **Support Agent:** Answers store policy, shipping, payment, and return FAQs strictly grounded in `Backend/Data/FAQ_Questions.txt` via FAISS semantic search, and escalates customer complaints with positive feedback via email to `beni.sheela@gmail.com`.
+- **Input & Output Domain Guardrails:** Filters all incoming user messages and outgoing agent responses (`Backend/guardrails.py`) to block off-topic or non-cosmetic queries.
+- **Long-Term Memory:** Persists every user and assistant interaction across sessions in both SQLite (`chat_history` table in `Backend/Data/store.db`) and `Backend/Data/History.txt`.
+- **Interactive Streamlit Storefront:**
+  - Live sidebar cart with real-time item breakdown, subtotal calculation, and one-click cart clearing.
+  - Interactive product catalog tables with quantity selectors and bulk **Add Selected to Cart** actions.
+  - Instant `.xlsx` invoice generation (`Backend/Data/Output/`) and download buttons synced directly with the `orders.status` database column.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Multi-Agent Framework** | CrewAI (Hierarchical Process), OpenAI (`gpt-4o-mini`) |
+| **RAG & Embeddings** | FAISS (`IndexFlatIP`), OpenAI (`text-embedding-3-small`) |
+| **Backend API** | FastAPI, Uvicorn, Pydantic |
+| **Frontend UI** | Streamlit |
+| **Database & Storage** | SQLite (`Backend/Data/store.db`), OpenPyXL (`.xlsx` invoices) |
+| **Deployment** | Docker, Docker Compose, Nginx Reverse Proxy, Let's Encrypt SSL |
+
+---
+
+## Project Structure
+
+```text
+BlushBot/
+├── .env                        # Environment secrets (excluded from Git)
+├── .gitignore                  # Git ignore rules
+├── .dockerignore               # Docker build ignore rules
+├── Dockerfile                  # Python 3.11 container image with libgomp1 for FAISS
+├── docker-compose.yml          # Multi-container orchestration (backend + frontend)
+├── requirements.txt            # Python dependencies
+├── init_data.py                # Data directory & database initializer
+├── README.md                   # Project documentation
+├── Backend/
+│   ├── __init__.py
+│   ├── db.py                   # SQLite schema, seed data & History.txt persistence
+│   ├── rag.py                  # FAISS vector index & SHA-256 cache for FAQ_Questions.txt
+│   ├── tools.py                # Cart, order, cancellation, .xlsx billing & SMTP escalation tools
+│   ├── guardrails.py           # Input & output off-topic filtering
+│   ├── crew.py                 # CrewAI Order Agent, Support Agent & hierarchical task runner
+│   ├── main.py                 # FastAPI REST endpoints
+│   ├── mcp_server.py           # Optional FastMCP server exposing store tools
+│   └── Data/
+│       ├── store.db            # SQLite database (products, orders, carts, last_orders, chat_history)
+│       ├── FAQ_Questions.txt   # Grounded store policy & FAQ knowledge base
+│       ├── History.txt         # Long-term conversation memory log
+│       └── Output/             # Generated Excel invoices (ORD-XXXXXX.xlsx)
+└── Frontend/
+    └── app.py                  # Streamlit UI, sidebar cart & invoice download renderer
+```
+
+---
+
+## Environment Configuration
+
+Create a `.env` file in the project root:
+
+```env
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=gpt-4o-mini
+OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+
+# Local run: http://127.0.0.1:8000 | Docker Compose: http://backend:8000
+BACKEND_URL=http://127.0.0.1:8000
+
+# SMTP Configuration for Order Invoices & Support Escalations
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_EMAIL=your_sender_gmail@gmail.com
+SMTP_PASSWORD=your_16_char_gmail_app_password
+SUPPORT_EMAIL=beni.sheela@gmail.com
+```
