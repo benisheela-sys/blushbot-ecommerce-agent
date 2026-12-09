@@ -20,17 +20,18 @@ BlushBot is an end-to-end AI-powered E-Commerce Storefront and Customer Support 
 
 ---
 
+
 ## Tech Stack
 
 | Layer | Technology |
 | :--- | :--- |
 | **Multi-Agent Framework** | CrewAI (Hierarchical Process), OpenAI (`gpt-4o-mini`) |
+| **Tool Protocol (Optional)** | FastMCP (`Backend/mcp_server.py` — Model Context Protocol server) |
 | **RAG & Embeddings** | FAISS (`IndexFlatIP`), OpenAI (`text-embedding-3-small`) |
 | **Backend API** | FastAPI, Uvicorn, Pydantic |
 | **Frontend UI** | Streamlit |
 | **Database & Storage** | SQLite (`Backend/Data/store.db`), OpenPyXL (`.xlsx` invoices) |
 | **Deployment** | Docker, Docker Compose, Nginx Reverse Proxy, Let's Encrypt SSL |
-
 ---
 
 ## Project Structure
