@@ -2,7 +2,7 @@
 
 **Live Application:** [https://blushbot.benisheela.tech](https://blushbot.benisheela.tech)
 
-BlushBot is an end-to-end AI-powered E-Commerce Storefront and Customer Support system built with **CrewAI**, **FastAPI**, **Streamlit**, **SQLite (`store.db`)**, and **FAISS RAG**. It combines a hierarchical multi-agent workflow with input/output scope guardrails, automated Excel (`.xlsx`) invoicing, SMTP email notifications, and long-term conversation memory.
+BlushBot is an end-to-end AI-powered E-Commerce Storefront and Customer Support system built with **CrewAI**, **FastMCP**, **FastAPI**, **Streamlit**, **SQLite (`store.db`)**, and **FAISS RAG**. It combines a hierarchical multi-agent workflow with input/output scope guardrails, automated Excel (`.xlsx`) invoicing, SMTP email notifications, and long-term conversation memory.
 
 ---
 
