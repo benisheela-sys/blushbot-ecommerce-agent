@@ -1,0 +1,101 @@
+--------------------------------------------------------------------------------
+1. FREQUENTLY ASKED QUESTIONS (FAQs)
+--------------------------------------------------------------------------------
+
+[ORDERS & CANCELLATIONS]
+
+Q: How do I cancel my order?
+A: You can cancel your order through the "My Orders" section on the Blush App or Website before it is dispatched:
+   1. Log in to your Blush account.
+   2. Navigate to "My Orders".
+   3. Select the order you wish to cancel.
+   4. Click "Cancel Order", choose a cancellation reason, and confirm.
+   Note: Orders can only be cancelled before dispatch. Orders cannot be cancelled once they are Out for Delivery or if any shipment in a multi-shipment order has already been delivered.
+
+Q: Can I cancel a single item (partial cancellation) from my order?
+A: Partial cancellation of individual items from an order is currently not supported. If eligible, the entire order must be cancelled before dispatch.
+
+Q: What happens if an item in my order becomes unavailable?
+A: If an item becomes unavailable, it may be cancelled and any prepaid amount will be refunded automatically.
+
+[PAYMENTS & REFUNDS]
+
+Q: Which payment methods are accepted?
+A: Blush accepts secure payments via all major Credit and Debit Cards, UPI, Net Banking, Digital Wallets, and Cash on Delivery (COD).
+
+Q: My payment was deducted, but the order is not confirmed. What should I do?
+A: In rare cases, payment confirmation from the payment gateway may be delayed. If confirmation is received, your order will be processed automatically. Otherwise, the deducted amount will be refunded to your original payment source.
+
+Q: When will I receive my refund?
+A: - For cancelled prepaid orders: Refunds are processed to the original payment method within 7–10 working days.
+   - For returned products: Refunds are initiated after the returned product is received at the warehouse and passes quality inspection (typically processed within 7 working days).
+
+[SHIPPING & DELIVERY]
+
+Q: Why is my order delayed?
+A: Possible reasons for order delays include:
+   1. Weather disruptions.
+   2. Courier partner delays.
+   3. High order volumes.
+   4. Address verification issues.
+
+Q: What happens if I miss a delivery attempt?
+A: The courier partner may attempt delivery again or contact you directly for assistance.
+
+Q: My order status shows "Delivered", but I have not received it. What should I do?
+A: Please check with your family members, neighbors, or building security personnel first. If it is still unresolved, contact Customer Support immediately.
+
+Q: An item is missing from my delivered order. What should I do?
+A: Verify whether your order was shipped in multiple packages. If the item is still missing, contact Customer Support with your Order ID and product details.
+
+[RETURNS, REPLACEMENTS & PRODUCT ISSUES]
+
+Q: What products are eligible for return?
+A: Products are eligible for return or replacement ONLY if:
+   1. The wrong/incorrect product was delivered.
+   2. The product arrived damaged or defective.
+   3. The product is expired.
+   4. A product is missing from the shipment.
+   Note: Eligibility is subject to verification and compliance with the return policy. Do not accept packages that appear tampered, leaked, damaged, or have broken seals.
+
+Q: Which products are NOT eligible for return or replacement?
+A: Returns are NOT accepted for:
+   - "Not as expected" or personal "Like / Dislike" reasons.
+   - Allergic reactions or skin sensitivity (customers are strongly advised to check ingredients and perform a patch test before application; contact the respective brand/manufacturer for allergy issues).
+   - Damages caused by misuse or overuse of the product.
+   - Products that have been used, altered, or consumable items that have been opened/installed.
+   - Products with tampered or missing serial / UPC numbers.
+
+Q: I received a damaged, defective, expired, or incorrect product. How do I return it?
+A: Raise a return request within 7 days of delivery (up to 15 days for certain categories via Customer Support):
+   1. Log in to the Blush App or Website and go to "My Orders".
+   2. Select the affected order and click "Return/Replace Product".
+   3. Choose the appropriate reason and upload supporting images if requested.
+   4. Submit the request. Once approved, a pickup will be scheduled and the product will undergo quality inspection at the warehouse.
+   5. Replacement is subject to stock availability; if unavailable, a refund will be processed.
+
+--------------------------------------------------------------------------------
+2. POLICY ON MISUSE OF CANCELLATIONS, RETURNS & COUPONS
+--------------------------------------------------------------------------------
+If a customer is found misusing the return, refund, exchange, replacement, or coupon policies (such as repeatedly/excessively returning or cancelling orders, refusing deliveries, or requesting repeated refunds), Blush reserves the right to cancel or withhold orders, and warn, suspend, block, terminate, or blacklist the customer's account/address. Refunds in such cases are conditional and subject to verification.
+
+--------------------------------------------------------------------------------
+3. PRIVACY POLICY SUMMARY
+--------------------------------------------------------------------------------
+- Entity: Owned and operated by Manash E-Commerce Private Limited / Manash Lifestyle Private Limited, registered at Unit No. 101-B, 1st Floor, Raheja Plaza-I, LBS Marg, Ghatkopar (West), Mumbai, Maharashtra, India - 400086.
+- Compliance: Formulated in accordance with the Information Technology Act, 2000 (IT Act), IT Rules 2011, and the Digital Personal Data Protection Act, 2023.
+- Data Collected: Personally identifiable information (name, email address, phone number, shipping address, and order/browsing preferences) is collected when registering an account or placing an order.
+- Usage: Information is used to process orders, provide customer support, improve services, and send relevant offers based on previous orders and interests.
+
+--------------------------------------------------------------------------------
+4. TERMS & CONDITIONS SUMMARY
+--------------------------------------------------------------------------------
+- Personal Use Declaration: Customers declare that all legal/shipping details provided are accurate and that purchased products are strictly for personal use—not for resale, barter, or commercial profit.
+- Acceptable Use: Users must not engage in unlawful activity, misrepresentation, impersonation, or technical attacks (such as DoS/DDoS) against the website/app.
+- Termination: Blush reserves the right to terminate user access in the event of a breach of Terms of Use, misrepresentation, or unlawful activity. Termination does not cancel a user's obligation to pay for prior purchases.
+- Governing Law & Jurisdiction: Governed by the laws of India, with exclusive jurisdiction in Mumbai, Maharashtra.
+
+--------------------------------------------------------------------------------
+5. CUSTOMER SUPPORT & GRIEVANCE ESCALATION
+--------------------------------------------------------------------------------
+- Note for Support Agent: For escalations within this application, send escalation details to beni.sheela@gmail.com.

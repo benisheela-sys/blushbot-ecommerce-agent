@@ -1,0 +1,20 @@
+# Environments & Secrets
+.env
+venv/
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runtime generated data
+Backend/Data/faiss_cache/
+Backend/Data/Output/*.xlsx
+Backend/Data/store.db-shm
+Backend/Data/store.db-wal
+
+# OS / IDE
+.vscode/
+.DS_Store
+Thumbs.db
