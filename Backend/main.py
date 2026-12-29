@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from Backend.crew import run_support_crew, save_history, get_session_messages
-from Backend.tools import set_cart_items_bulk, get_cart_data, clear_session_cart, OUTPUT_DIR
+from Backend.tools import set_cart_items_bulk, get_cart_data, clear_session_cart, has_order_access, OUTPUT_DIR
 
 app = FastAPI(title="Cosmetic E-Commerce Support Agent API")
 
@@ -53,10 +53,13 @@ def clear_cart_endpoint(session_id: str):
 
 
 @app.get("/bill/{order_id}")
-def download_bill(order_id: str):
+def download_bill(order_id: str, session_id: str):
     cleaned = order_id.strip().upper()
     if not re.match(r"^[A-Z0-9\-]+$", cleaned):
         raise HTTPException(status_code=400, detail="Invalid Order ID")
+    # 404 rather than 403, so valid Order IDs cannot be discovered.
+    if not has_order_access(session_id, cleaned):
+        raise HTTPException(status_code=404, detail="Bill not found")
     bill_path = os.path.join(OUTPUT_DIR, f"{cleaned}.xlsx")
     if not os.path.exists(bill_path):
         raise HTTPException(status_code=404, detail="Bill not found")

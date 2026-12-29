@@ -47,6 +47,40 @@ def _is_valid_email(email: str) -> bool:
     return bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", (email or "").strip()))
 
 
+ORDER_NOT_VERIFIED = (
+    "I couldn't verify that order. Please provide the Order ID (e.g., ORD-XXXXXX) together with "
+    "the email address or mobile number used at checkout."
+)
+
+
+def _contact_matches(order_rows, contact: str) -> bool:
+    """True if contact is the email or phone number stored on the order."""
+    mail = (contact or "").strip().lower()
+    phone = _clean_indian_phone(contact)
+    return any(
+        (mail and mail == r["customer_email"].strip().lower())
+        or (phone and phone == _clean_indian_phone(r["phone_number"]))
+        for r in order_rows
+    )
+
+
+def _grant_order_access(conn, session_id: str, order_id: str) -> None:
+    if session_id:
+        conn.execute(
+            "INSERT OR IGNORE INTO order_access (session_id, order_id) VALUES (?, ?)",
+            (session_id, order_id),
+        )
+
+
+def has_order_access(session_id: str, order_id: str) -> bool:
+    """True if this session placed the order or has verified ownership of it."""
+    with get_conn() as conn:
+        return conn.execute(
+            "SELECT 1 FROM order_access WHERE session_id = ? AND order_id = ?",
+            (session_id, order_id),
+        ).fetchone() is not None
+
+
 def _add_business_days(start_dt: datetime, business_days: int) -> datetime:
     current = start_dt
     added = 0
@@ -565,6 +599,12 @@ def place_or_merge_order(
             """,
             (session_id, order_id),
         )
+        # A merge can change contact details; keep them identical on every line of the order.
+        conn.execute(
+            "UPDATE orders SET customer_name = ?, customer_email = ?, phone_number = ? WHERE order_id = ?",
+            (customer_name.strip(), email.strip(), clean_phone, order_id),
+        )
+        _grant_order_access(conn, session_id, order_id)
         conn.execute("DELETE FROM carts WHERE session_id = ?", (session_id,))
 
         all_order_rows = conn.execute(
@@ -629,26 +669,28 @@ def place_or_merge_order(
     )
 
 
-def cancel_order(order_id: str) -> str:
-    """Cancel a Confirmed order in store.db, restore stock, update .xlsx invoice, and return live DB status."""
+def cancel_order(order_id: str, contact: str, session_id: str = "") -> str:
+    """Verify contact (email or phone on the order), cancel a Confirmed order in store.db, restore stock, update .xlsx invoice, and return live DB status."""
     oid = (order_id or "").strip().upper()
-    if not oid:
-        return "Please provide a valid Order ID (e.g., ORD-XXXXXX) to cancel."
+    if not oid or not (contact or "").strip():
+        return ORDER_NOT_VERIFIED
 
     with get_conn() as conn:
         # Lock first so two simultaneous cancellations cannot both restore stock.
         conn.execute("BEGIN IMMEDIATE")
         rows = conn.execute(
             """
-            SELECT product_id, product_name, quantity, status
+            SELECT product_id, product_name, quantity, status, customer_email, phone_number
             FROM orders
             WHERE UPPER(order_id) = ?
             """,
             (oid,),
         ).fetchall()
 
-        if not rows:
-            return f"Order **{oid}** was not found in our records."
+        # Same reply for unknown and mismatched orders, so valid Order IDs cannot be discovered.
+        if not rows or not _contact_matches(rows, contact):
+            return ORDER_NOT_VERIFIED
+        _grant_order_access(conn, session_id, oid)
 
         current_status = rows[0]["status"]
         if current_status == "Cancelled":
@@ -714,39 +756,26 @@ def cancel_order(order_id: str) -> str:
     )
 
 
-def check_order_status(order_id: str = "", email: str = "") -> str:
-    """Look up order details directly from store.db picking the live status column."""
+def check_order_status(order_id: str, contact: str, session_id: str = "") -> str:
+    """Look up an order in store.db after verifying contact (email or phone on the order)."""
     oid = (order_id or "").strip().upper()
-    mail = (email or "").strip().lower()
-    if not oid and not mail:
-        return "Please provide your Order ID (e.g., ORD-XXXXXX) or the email address used at checkout."
+    if not oid or not (contact or "").strip():
+        return ORDER_NOT_VERIFIED
 
     with get_conn() as conn:
-        if oid:
-            rows = conn.execute(
-                """
-                SELECT order_id, order_date, customer_name, customer_email, phone_number,
-                       product_id, product_name, unit_price, quantity, total_amount, status
-                FROM orders
-                WHERE UPPER(order_id) = ?
-                ORDER BY id ASC
-                """,
-                (oid,),
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                """
-                SELECT order_id, order_date, customer_name, customer_email, phone_number,
-                       product_id, product_name, unit_price, quantity, total_amount, status
-                FROM orders
-                WHERE LOWER(customer_email) = ?
-                ORDER BY id DESC
-                """,
-                (mail,),
-            ).fetchall()
-
-    if not rows:
-        return "No matching orders were found in our system for the provided details."
+        rows = conn.execute(
+            """
+            SELECT order_id, order_date, customer_name, customer_email, phone_number,
+                   product_id, product_name, unit_price, quantity, total_amount, status
+            FROM orders
+            WHERE UPPER(order_id) = ?
+            ORDER BY id ASC
+            """,
+            (oid,),
+        ).fetchall()
+        if not rows or not _contact_matches(rows, contact):
+            return ORDER_NOT_VERIFIED
+        _grant_order_access(conn, session_id, oid)
 
     grouped: Dict[str, List] = {}
     for r in rows:
@@ -800,10 +829,9 @@ def escalate_complaint(
                 "SELECT * FROM orders WHERE UPPER(order_id) = ? ORDER BY id ASC", (oid,)
             ).fetchall()
 
-        if not order_rows:
+        if not order_rows or not _contact_matches(order_rows, customer_email):
             return (
-                f"I could not find Order ID **{oid}** in our database. "
-                "Please double-check your Order ID (or let me know if you'd like to escalate without an Order ID), "
+                f"{ORDER_NOT_VERIFIED} If you'd rather escalate without an Order ID, just let me know "
                 "and I will gladly forward your request to our support team right away!"
             )
 
@@ -811,7 +839,7 @@ def escalate_complaint(
         total = sum(float(x["total_amount"]) for x in order_rows)
         items_list = ", ".join(f"{x['product_name']} (x{int(x['quantity'])})" for x in order_rows)
         customer_name = customer_name or first["customer_name"]
-        customer_email = customer_email or first["customer_email"]
+        customer_email = first["customer_email"]
         order_details_block = (
             f"Order ID: {first['order_id']}\n"
             f"Order Date: {first['order_date']}\n"

@@ -56,15 +56,15 @@ def place_or_merge_order(session_id: str, customer_name: str, email: str, phone:
 
 
 @mcp.tool
-def cancel_order(order_id: str) -> str:
-    """Cancel a Confirmed order in store.db by Order ID and restore stock."""
-    return str(store_tools.cancel_order(order_id=order_id))
+def cancel_order(order_id: str, contact: str) -> str:
+    """Cancel a Confirmed order and restore stock. contact is the email or phone used at checkout."""
+    return str(store_tools.cancel_order(order_id=order_id, contact=contact))
 
 
 @mcp.tool
-def check_order_status(order_id: str = "", email: str = "") -> str:
-    """Look up order status in store.db and calculate 2-3 business working day ETA."""
-    return str(store_tools.check_order_status(order_id=order_id, email=email))
+def check_order_status(order_id: str, contact: str) -> str:
+    """Look up order status by Order ID plus contact (email or phone used at checkout), and calculate 2-3 business working day ETA."""
+    return str(store_tools.check_order_status(order_id=order_id, contact=contact))
 
 
 @mcp.tool

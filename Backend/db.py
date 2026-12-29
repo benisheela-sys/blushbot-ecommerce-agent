@@ -83,6 +83,15 @@ def init_db():
                 order_id TEXT NOT NULL
             );
 
+            -- Sessions that placed an order or proved they own it; gates invoice downloads.
+            CREATE TABLE IF NOT EXISTS order_access (
+                session_id TEXT NOT NULL,
+                order_id TEXT NOT NULL,
+                PRIMARY KEY (session_id, order_id)
+            );
+            INSERT OR IGNORE INTO order_access (session_id, order_id)
+                SELECT session_id, order_id FROM last_orders;
+
             CREATE TABLE IF NOT EXISTS chat_history (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 timestamp TEXT NOT NULL,

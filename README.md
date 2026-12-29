@@ -11,6 +11,7 @@ BlushBot is an end-to-end AI-powered E-Commerce Storefront and Customer Support 
 - **Multi-Agent Architecture (CrewAI):**
   - **Order Agent:** Handles cosmetic product discovery, live inventory checks, shopping cart operations (`view`, `add`, `remove`, `clear`), order placement/merging, order status tracking, and cancellations with automatic stock restoration in `store.db`.
   - **Support Agent:** Answers store policy, shipping, payment, and return FAQs strictly grounded in `Backend/Data/FAQ_Questions.txt` via FAISS semantic search, and escalates customer complaints with positive feedback via email to `beni.sheela@gmail.com`.
+- **Order Ownership Check:** Tracking, cancelling, or escalating an order requires the Order ID plus the email or mobile number used at checkout. Invoices download only in a chat that placed or verified the order.
 - **Input & Output Domain Guardrails:** Filters all incoming user messages and outgoing agent responses (`Backend/guardrails.py`) to block off-topic or non-cosmetic queries.
 - **Conversation Memory:** Persists every interaction, and only ever recalls the current session's own messages, in both SQLite (`chat_history` table in `Backend/Data/store.db`) and `Backend/Data/History.txt`.
 - **Interactive Streamlit Storefront:**
@@ -150,4 +151,4 @@ SUPPORT_EMAIL=beni.sheela@gmail.com
 | `GET` | `/cart/{session_id}` | Retrieve active cart items and subtotal |
 | `POST` | `/cart/add_bulk` | Bulk-add selected catalog quantities to the cart |
 | `DELETE` | `/cart/{session_id}` | Clear all items from the session cart |
-| `GET` | `/bill/{order_id}` | Download the generated `.xlsx` invoice for an order |
+| `GET` | `/bill/{order_id}?session_id=...` | Download an order's `.xlsx` invoice (only for a session that placed or verified it) |

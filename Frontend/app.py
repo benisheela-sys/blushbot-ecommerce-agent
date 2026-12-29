@@ -32,7 +32,11 @@ if "messages" not in st.session_state:
 def fetch_bill_bytes(order_id: str) -> bytes | None:
     """Fetch the current invoice. Not cached: cancelling or merging an order rewrites it."""
     try:
-        res = requests.get(f"{BACKEND_URL}/bill/{order_id}", timeout=10)
+        res = requests.get(
+            f"{BACKEND_URL}/bill/{order_id}",
+            params={"session_id": st.session_state.session_id},
+            timeout=10,
+        )
         return res.content if res.ok else None
     except Exception:
         return None
