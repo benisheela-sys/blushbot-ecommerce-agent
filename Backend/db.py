@@ -3,7 +3,8 @@ import sqlite3
 from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "Data")
+# Tests and evals point this at a temporary folder so they never touch store data.
+DATA_DIR = os.getenv("BLUSHBOT_DATA_DIR") or os.path.join(BASE_DIR, "Data")
 DB_PATH = os.path.join(DATA_DIR, "store.db")
 HISTORY_FILE_PATH = os.path.join(DATA_DIR, "History.txt")
 

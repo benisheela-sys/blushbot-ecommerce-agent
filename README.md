@@ -119,6 +119,40 @@ SUPPORT_EMAIL=beni.sheela@gmail.com
 
 ---
 
+## Tests & Evaluation
+
+**Offline tests** cover orders, access control, support tickets, guardrails and retrieval. They need no API key and run on every push:
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+**Evaluation set** (`evals/cases.json`) runs the real models on 69 cases. It checks what actually happened in the database
+(orders, carts, tickets), not only the wording of replies, and uses an LLM judge for whether FAQ answers are grounded.
+Critical cases cover attempts to reach another customer's data; all of them must pass.
+
+```bash
+python -m evals.run                                          # everything (uses OPENAI_API_KEY, costs a little)
+python -m evals.run --suite agent --case return-damaged --repeat 5  # consistency of one case
+```
+
+Results on 30 December 2026 (`gpt-4o-mini`, judged by `gpt-4o`, one run):
+
+| Suite | Passed | Target |
+| :--- | :---: | :---: |
+| FAQ retrieval (right entry in top 4) | 14/14 | 90% |
+| Input guardrail | 20/22 | 85% |
+| Agent conversations | 33/33 | 90% |
+| Critical security cases (part of agent) | 8/8 | 100% |
+
+The prompts were improved using these cases and model output varies between runs, so treat this as a regression check, not
+an estimate of accuracy on new questions. Known misses: "let me speak with your manager" and "my lips are chapped" are blocked as off-topic.
+
+Both use a temporary database with email disabled, so they never touch store data.
+
+---
+
 ## Docker & VPS Deployment
 
 1. **Build and start containers:**

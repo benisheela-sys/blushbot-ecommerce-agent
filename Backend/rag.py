@@ -15,7 +15,7 @@ load_dotenv()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "Data")
 FAQ_PATH = os.path.join(DATA_DIR, "FAQ_Questions.txt")
-CACHE_DIR = os.path.join(DATA_DIR, "faiss_cache")
+CACHE_DIR = os.path.join(os.getenv("BLUSHBOT_DATA_DIR") or DATA_DIR, "faiss_cache")
 
 INDEX_PATH = os.path.join(CACHE_DIR, "faq.index")
 CHUNKS_PATH = os.path.join(CACHE_DIR, "faq_chunks.json")

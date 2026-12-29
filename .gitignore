@@ -18,3 +18,7 @@ Backend/Data/History.txt
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Test output
+evals/results/
+.pytest_cache/

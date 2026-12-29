@@ -1,4 +1,7 @@
 import os
+import re
+import threading
+
 from crewai import Agent, Crew, Process, Task
 from crewai.tools import tool
 from dotenv import load_dotenv
@@ -26,12 +29,17 @@ LLM_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 # CrewAI Tools (built per request)
 # ---------------------------------------------------------------------------
 
-def build_tools(session_id: str):
+def build_tools(session_id: str, ticket_ids: list | None = None):
     """Return (order_tools, support_tools) bound to one session.
+
+    IDs of any support tickets created are appended to ticket_ids; at most one per call.
 
     The session ID is fixed here rather than chosen by the model, so a customer
     cannot talk the agent into acting on someone else's session.
     """
+
+    ticket_ids = [] if ticket_ids is None else ticket_ids
+    escalation_lock = threading.Lock()
 
     @tool("search_products")
     def search_products_tool(query: str = "", category: str = "") -> str:
@@ -80,17 +88,25 @@ def build_tools(session_id: str):
         contact: str = "",
         customer_name: str = "",
     ) -> str:
-        """Email a complaint, or a return, replacement or refund request, to the support team and get a Ticket ID. contact is required: the email or mobile number the customer typed in this chat (the checkout one if order_id is given). Never guess it or use the store's address."""
-        typed = "\n".join(m["content"] for m in get_session_messages(session_id) if m["role"] == "user")
-        if not store_tools.contact_in_text(contact, typed):
-            # The model guessed or garbled it: use what the customer really typed, if anything.
-            contact = store_tools.find_contact(typed)
-        return store_tools.escalate_complaint(
-            issue_summary=issue_summary,
-            order_id=order_id,
-            customer_email=contact,
-            customer_name=customer_name,
-        )
+        """Email a complaint, or a return, replacement or refund request, to the support team and get a Ticket ID. order_id is optional: leave it empty if the customer gave none. contact is required: the email or mobile number the customer typed in this chat (the checkout one if order_id is given). Never guess it or use the store's address."""
+        with escalation_lock:  # the model can call this tool twice in parallel
+            if ticket_ids:
+                return f"Already escalated. Ticket ID: {ticket_ids[0]}. Do not create another ticket for this message."
+            typed = "\n".join(m["content"] for m in get_session_messages(session_id) if m["role"] == "user")
+            if not store_tools.contact_in_text(contact, typed):
+                # The model guessed or garbled it: use what the customer really typed, if anything.
+                contact = store_tools.find_contact(typed)
+            if not order_id.strip():
+                # The model sometimes forgets the order the customer named.
+                order_id = store_tools.find_owned_order(typed, contact)
+            reply = store_tools.escalate_complaint(
+                issue_summary=issue_summary,
+                order_id=order_id,
+                customer_email=contact,
+                customer_name=customer_name,
+            )
+            ticket_ids.extend(re.findall(r"Ticket ID: (ESC-[A-F0-9]{6})", reply))
+            return reply
 
     order_tools = [
         search_products_tool,
@@ -107,8 +123,8 @@ def build_tools(session_id: str):
 # Multi-Agent Definitions
 # ---------------------------------------------------------------------------
 
-def build_agents(session_id: str):
-    order_tools, support_tools = build_tools(session_id)
+def build_agents(session_id: str, ticket_ids: list | None = None):
+    order_tools, support_tools = build_tools(session_id, ticket_ids)
 
     order_agent = Agent(
         role="Order Agent",
@@ -165,7 +181,14 @@ def run_support_crew(session_id: str, user_message: str) -> str:
         return refusal
 
     # 3. Build Multi-Agent Crew (Order Agent + Support Agent)
-    order_agent, support_agent = build_agents(session_id)
+    ticket_ids: list = []
+    order_agent, support_agent = build_agents(session_id, ticket_ids)
+    typed = "\n".join(m["content"] for m in get_session_messages(session_id) if m["role"] == "user")
+    known_contact = store_tools.find_contact(typed)
+    contact_note = (
+        f"Contact the customer has already given in this chat (do not ask for it again): {known_contact}\n\n"
+        if known_contact else ""
+    )
 
     task = Task(
         description=(
@@ -175,7 +198,11 @@ def run_support_crew(session_id: str, user_message: str) -> str:
             f"{recent_session_ctx or 'New session.'}\n\n"
             f"Latest Customer Message:\n"
             f"{user_message}\n\n"
+            f"{contact_note}"
             "Instructions:\n"
+            "- A question about store policy (refund times, what can be returned, payments, delivery) only needs an answer from "
+            "the FAQ. Answer it directly and do NOT ask for an Order ID or contact details first; offer further help afterwards. "
+            "This includes 'can I return this because...' questions: if the FAQ says the reason is not eligible, say so clearly.\n"
             "- Delegate to **Order Agent** for product browsing, cart queries (view/add/remove/clear), "
             "order placement/billing, order tracking, or order cancellation using store.db.\n"
             "- Delegate to **Support Agent** for store policies/FAQs (strictly grounded ONLY in Backend/Data/FAQ_Questions.txt) "
@@ -184,8 +211,8 @@ def run_support_crew(session_id: str, user_message: str) -> str:
             "the order for it. Delegate to **Support Agent**. For a general question, answer from the FAQ. To raise the request, "
             "once the customer has given the Order ID, contact and problem, the Support Agent must call `escalate_complaint` "
             "and the reply must include the Ticket ID it returned. Never invent a Ticket ID or say a request was sent without one.\n"
-            "- Every complaint or support request needs the customer's own email or mobile number, even without an Order ID. "
-            "If they have not given one, ask for it before escalating. The support address is never the customer's contact.\n"
+            "- Raising a complaint or support request needs the customer's own email or mobile number, even without an Order ID. "
+            "If they have not given one, ask for it before escalating. An Order ID is optional for complaints: never insist on one. The support address is never the customer's contact.\n"
             "- To track, cancel, or escalate about an order, the customer must have given both the Order ID and the checkout "
             "email or mobile number in this conversation. Pass both on when delegating. If either is missing, ask for it; "
             "never guess it, and never reveal order details the tools did not return.\n"
@@ -212,6 +239,11 @@ def run_support_crew(session_id: str, user_message: str) -> str:
 
     # 4. Output Guardrail Filter
     final_reply = validate_output_scope(user_message, raw_reply)
+
+    # The model sometimes drops the ticket ID, which the customer needs to follow up.
+    missing = [t for t in ticket_ids if t not in final_reply]
+    if missing:
+        final_reply += f"\n\n**Ticket ID:** {', '.join(missing)}"
 
     # 5. Persist final agent reply (store.db + Backend/Data/History.txt)
     save_history(session_id, "AGENT", final_reply)

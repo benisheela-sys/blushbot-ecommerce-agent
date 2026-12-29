@@ -17,14 +17,15 @@ OUT_OF_SCOPE_RESPONSE = (
 
 _DOMAIN_KEYWORDS = (
     "cart", "order", "cancel", "bill", "invoice", "receipt", "product", "price", "stock",
-    "buy", "purchase", "checkout", "skin", "face", "hair", "lip", "eye", "cream", "toner",
-    "balm", "serum", "mask", "moisturizer", "rosemary", "berry", "beetroot", "snail", "rice",
+    "buy", "purchase", "checkout", "skin", "cream", "toner",
+    "balm", "serum", "mask", "moisturizer", "rosemary",
     "tea tree", "hyaluronic", "cosmetic", "beauty", "refund", "return", "replace", "delivery",
     "deliver", "shipping", "track", "status", "payment", "cod", "upi", "escalate", "escalation", "escalating", "complaint",
     "damaged", "defective", "expired", "missing", "policy", "faq", "purplle", "blushbot",
-    "privacy", "terms", "support", "category", "categories",
+    "privacy", "support", "category", "categories",
 )
 
+# Everyday words such as "rice", "face" or "hair" are left to the classifier.
 # Whole words only (plus simple endings): substring matching let "code" through via "cod".
 _DOMAIN_PATTERN = re.compile(
     r"\b(?:" + "|".join(re.escape(kw) for kw in _DOMAIN_KEYWORDS) + r")(?:s|es|d|ed|ing|led|ling|ment)?\b",
@@ -71,7 +72,8 @@ def validate_input_scope(user_message: str, recent_history: str = "") -> Tuple[b
             "3. Placing orders, generating bills/invoices, checking order status, cancelling orders.\n"
             "4. Store FAQs, shipping, delivery, payments, refunds, returns, terms, privacy policy.\n"
             "5. Customer complaints, damaged/missing items, and support escalations.\n"
-            "6. Natural short follow-ups to the recent store conversation (e.g., providing a name, city, quantity, or confirmation).\n\n"
+            "6. Asking for product or gift recommendations, or asking to speak to a person or human agent.\n"
+            "7. Natural short follow-ups to the recent store conversation (e.g., providing a name, city, quantity, or confirmation).\n\n"
             "Everything else (programming, general knowledge, math, weather, sports, politics, recipes, jokes, medical diagnoses, etc.) is OUT_OF_SCOPE.\n\n"
             f"Recent Store Conversation:\n{recent_history[-800:] if recent_history else 'None'}\n\n"
             f"Current User Message: {text}\n\n"

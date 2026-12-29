@@ -10,13 +10,12 @@ from dotenv import load_dotenv
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
-from Backend.db import get_conn
+from Backend.db import DATA_DIR, get_conn
 
 # SMTP settings below are read at import time, so .env must be loaded first.
 load_dotenv()
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT_DIR = os.path.join(BASE_DIR, "Data", "Output")
+OUTPUT_DIR = os.path.join(DATA_DIR, "Output")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 BRAND_NAME = "BlushBot — Smart Cosmetic Store & Support"
@@ -93,6 +92,18 @@ def _contact_matches(order_rows, contact: str) -> bool:
         or (phone and phone == _clean_indian_phone(r["phone_number"]))
         for r in order_rows
     )
+
+
+def find_owned_order(text: str, contact: str) -> str:
+    """Return the last Order ID written in text that contact matches, or an empty string."""
+    for oid in reversed(re.findall(r"\bORD-[A-Z0-9]{6}\b", text.upper())):
+        with get_conn() as conn:
+            rows = conn.execute(
+                "SELECT customer_email, phone_number FROM orders WHERE UPPER(order_id) = ?", (oid,)
+            ).fetchall()
+        if _contact_matches(rows, contact):
+            return oid
+    return ""
 
 
 def _grant_order_access(conn, session_id: str, order_id: str) -> None:
