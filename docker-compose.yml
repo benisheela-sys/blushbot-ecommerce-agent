@@ -8,8 +8,6 @@ services:
       - .env
     volumes:
       - ./Backend/Data:/app/Backend/Data
-    ports:
-      - "127.0.0.1:8000:8000"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -29,4 +27,4 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:8505:8501"
