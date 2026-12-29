@@ -92,6 +92,16 @@ def init_db():
             INSERT OR IGNORE INTO order_access (session_id, order_id)
                 SELECT session_id, order_id FROM last_orders;
 
+            CREATE TABLE IF NOT EXISTS support_tickets (
+                ticket_id TEXT PRIMARY KEY,
+                created_at TEXT NOT NULL,
+                order_id TEXT NOT NULL,
+                customer_name TEXT NOT NULL,
+                customer_contact TEXT NOT NULL,
+                issue_summary TEXT NOT NULL,
+                email_sent INTEGER NOT NULL DEFAULT 0
+            );
+
             CREATE TABLE IF NOT EXISTS chat_history (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 timestamp TEXT NOT NULL,

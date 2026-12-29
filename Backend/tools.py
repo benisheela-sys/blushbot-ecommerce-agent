@@ -852,12 +852,23 @@ def escalate_complaint(
         )
 
     ticket_id = f"ESC-{uuid.uuid4().hex[:6].upper()}"
+    created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    # Save before emailing, so the request survives a failed email.
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO support_tickets
+                (ticket_id, created_at, order_id, customer_name, customer_contact, issue_summary)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (ticket_id, created_at, oid, customer_name or "", customer_email or "", issue_summary.strip()),
+        )
     email_subject = f"[BlushBot Escalation {ticket_id}] {f'Order {oid}' if oid else 'Customer Support Request'}"
     email_body = (
         f"Hello Support Team,\n\n"
         f"A customer support escalation has been raised via BlushBot.\n\n"
         f"Escalation Ticket ID: {ticket_id}\n"
-        f"Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+        f"Timestamp: {created_at}\n"
         f"Customer Name: {customer_name or 'Not provided'}\n"
         f"Customer Email: {customer_email or 'Not provided'}\n\n"
         f"--- Order Details ---\n"
@@ -875,13 +886,17 @@ def escalate_complaint(
             subject=email_subject,
             body=email_body,
         )
-    except Exception:
-        email_sent = False
+    except Exception as exc:
+        print(f"Support ticket {ticket_id}: email failed ({type(exc).__name__}: {exc})", flush=True)
+
+    if email_sent:
+        with get_conn() as conn:
+            conn.execute("UPDATE support_tickets SET email_sent = 1 WHERE ticket_id = ?", (ticket_id,))
 
     delivery_status_msg = (
         f"An escalation email has been sent directly to our support specialist at **{target_support}**."
         if email_sent
-        else f"Your escalation ticket has been logged for **{target_support}** (note: configure SMTP credentials in `.env` for live SMTP dispatch)."
+        else "Your ticket has been saved for our support team."
     )
 
     return (

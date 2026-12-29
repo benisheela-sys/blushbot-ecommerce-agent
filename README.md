@@ -139,6 +139,15 @@ SUPPORT_EMAIL=beni.sheela@gmail.com
 > When updating a server from a version that still tracked them, copy `Backend/Data` somewhere safe
 > **before** `git pull` and restore both files before starting the containers, or the pull can delete them.
 
+### Support tickets
+
+Every complaint and return request is saved in the `support_tickets` table before it is emailed. To list them on the server
+(add `--unsent` to see only those whose email failed):
+
+```bash
+docker exec blushbot-backend python -m Backend.list_tickets
+```
+
 ---
 
 ## FastAPI Endpoints
