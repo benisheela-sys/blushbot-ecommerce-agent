@@ -5,11 +5,11 @@
 [ORDERS & CANCELLATIONS]
 
 Q: How do I cancel my order?
-A: You can cancel your order through the "My Orders" section on the Blush App or Website before it is dispatched:
-   1. Log in to your Blush account.
-   2. Navigate to "My Orders".
-   3. Select the order you wish to cancel.
-   4. Click "Cancel Order", choose a cancellation reason, and confirm.
+A: You can cancel your order right here in the BlushBot chat before it is dispatched:
+   1. Tell BlushBot you want to cancel your order.
+   2. Share your Order ID (e.g., ORD-XXXXXX), which is in your order confirmation.
+   3. Share the email address or mobile number you used at checkout, so we can verify the order is yours.
+   4. BlushBot will cancel the order and confirm its updated status in the chat.
    Note: Orders can only be cancelled before dispatch. Orders cannot be cancelled once they are Out for Delivery or if any shipment in a multi-shipment order has already been delivered.
 
 Q: Can I cancel a single item (partial cancellation) from my order?
