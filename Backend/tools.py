@@ -53,6 +53,37 @@ ORDER_NOT_VERIFIED = (
 )
 
 
+CONTACT_NEEDED = (
+    "No ticket has been created yet. Please share your own email address or 10-digit mobile number, "
+    "so our support team can reach you about this."
+)
+
+
+def _is_customer_contact(contact: str) -> bool:
+    """True for a valid email or Indian mobile number that is not the store's own address."""
+    mail = (contact or "").strip().lower()
+    if mail in {ESCALATION_EMAIL.strip().lower(), SMTP_EMAIL.strip().lower()}:
+        return False
+    return _is_valid_email(mail) or _clean_indian_phone(mail) is not None
+
+
+def contact_in_text(contact: str, text: str) -> bool:
+    """True if the email or phone number was actually written in text."""
+    mail = (contact or "").strip().lower()
+    if _is_valid_email(mail):
+        return re.search(rf"(?<![\w.+-]){re.escape(mail)}(?![\w-]|\.\w)", text.lower()) is not None
+    phone = _clean_indian_phone(contact)
+    return phone is not None and phone[3:] in re.sub(r"[\s().-]", "", text)
+
+
+def find_contact(text: str) -> str:
+    """Return the last customer email or mobile number written in text, or an empty string."""
+    found = re.findall(
+        r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?<![\w])(?:\+?91[\s-]?|0)?[6-9](?:[\s-]?\d){9}(?!\d)", text
+    )
+    return next((c for c in reversed(found) if _is_customer_contact(c)), "")
+
+
 def _contact_matches(order_rows, contact: str) -> bool:
     """True if contact is the email or phone number stored on the order."""
     mail = (contact or "").strip().lower()
@@ -819,6 +850,9 @@ def escalate_complaint(
     customer_name: str = "",
 ) -> str:
     """Escalate customer complaint/support query with positive feedback and send email to beni.sheela@gmail.com."""
+    if not _is_customer_contact(customer_email):
+        return CONTACT_NEEDED
+
     oid = (order_id or "").strip().upper()
     target_support = ESCALATION_EMAIL or "beni.sheela@gmail.com"
     order_details_block = "No specific Order ID provided."

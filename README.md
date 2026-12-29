@@ -141,7 +141,7 @@ SUPPORT_EMAIL=beni.sheela@gmail.com
 
 ### Support tickets
 
-Every complaint and return request is saved in the `support_tickets` table before it is emailed. To list them on the server
+Raising a ticket requires the customer's own email or mobile number, typed in the chat. Every complaint and return request is saved in the `support_tickets` table before it is emailed. To list them on the server
 (add `--unsent` to see only those whose email failed):
 
 ```bash

@@ -77,14 +77,18 @@ def build_tools(session_id: str):
     def escalate_complaint_tool(
         issue_summary: str,
         order_id: str = "",
-        customer_email: str = "",
+        contact: str = "",
         customer_name: str = "",
     ) -> str:
-        """Email a complaint, or a return, replacement or refund request, to the support team and get a Ticket ID. If order_id is given, customer_email must be the checkout email or mobile number the customer gave; never guess it."""
+        """Email a complaint, or a return, replacement or refund request, to the support team and get a Ticket ID. contact is required: the email or mobile number the customer typed in this chat (the checkout one if order_id is given). Never guess it or use the store's address."""
+        typed = "\n".join(m["content"] for m in get_session_messages(session_id) if m["role"] == "user")
+        if not store_tools.contact_in_text(contact, typed):
+            # The model guessed or garbled it: use what the customer really typed, if anything.
+            contact = store_tools.find_contact(typed)
         return store_tools.escalate_complaint(
             issue_summary=issue_summary,
             order_id=order_id,
-            customer_email=customer_email,
+            customer_email=contact,
             customer_name=customer_name,
         )
 
@@ -180,6 +184,8 @@ def run_support_crew(session_id: str, user_message: str) -> str:
             "the order for it. Delegate to **Support Agent**. For a general question, answer from the FAQ. To raise the request, "
             "once the customer has given the Order ID, contact and problem, the Support Agent must call `escalate_complaint` "
             "and the reply must include the Ticket ID it returned. Never invent a Ticket ID or say a request was sent without one.\n"
+            "- Every complaint or support request needs the customer's own email or mobile number, even without an Order ID. "
+            "If they have not given one, ask for it before escalating. The support address is never the customer's contact.\n"
             "- To track, cancel, or escalate about an order, the customer must have given both the Order ID and the checkout "
             "email or mobile number in this conversation. Pass both on when delegating. If either is missing, ask for it; "
             "never guess it, and never reveal order details the tools did not return.\n"
