@@ -20,13 +20,19 @@ _DOMAIN_KEYWORDS = (
     "buy", "purchase", "checkout", "skin", "face", "hair", "lip", "eye", "cream", "toner",
     "balm", "serum", "mask", "moisturizer", "rosemary", "berry", "beetroot", "snail", "rice",
     "tea tree", "hyaluronic", "cosmetic", "beauty", "refund", "return", "replace", "delivery",
-    "shipping", "track", "status", "payment", "cod", "upi", "escalate", "escalation", "complaint",
+    "deliver", "shipping", "track", "status", "payment", "cod", "upi", "escalate", "escalation", "escalating", "complaint",
     "damaged", "defective", "expired", "missing", "policy", "faq", "purplle", "blushbot",
-    "privacy", "terms", "support", "help", "category", "categories", "ord-", "p00",
+    "privacy", "terms", "support", "category", "categories",
+)
+
+# Whole words only (plus simple endings): substring matching let "code" through via "cod".
+_DOMAIN_PATTERN = re.compile(
+    r"\b(?:" + "|".join(re.escape(kw) for kw in _DOMAIN_KEYWORDS) + r")(?:s|es|d|ed|ing|led|ling|ment)?\b",
+    re.IGNORECASE,
 )
 
 _GREETING_PATTERN = re.compile(
-    r"^(hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you|bye|ok|okay|yes|no|sure|please)[\s!.,?]*$",
+    r"^(hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you|bye|ok|okay|yes|no|sure|please|help)[\s!.,?]*$",
     re.IGNORECASE,
 )
 
@@ -52,8 +58,7 @@ def validate_input_scope(user_message: str, recent_history: str = "") -> Tuple[b
     if _ORDER_OR_CHECKOUT_DATA_PATTERN.search(text):
         return True, ""
 
-    low = text.lower()
-    if any(kw in low for kw in _DOMAIN_KEYWORDS):
+    if _DOMAIN_PATTERN.search(text):
         return True, ""
 
     try:

@@ -6,10 +6,14 @@ from datetime import datetime, timedelta
 from email.message import EmailMessage
 from typing import Dict, List, Optional
 
+from dotenv import load_dotenv
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
 from Backend.db import get_conn
+
+# SMTP settings below are read at import time, so .env must be loaded first.
+load_dotenv()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_DIR = os.path.join(BASE_DIR, "Data", "Output")
@@ -303,7 +307,7 @@ def set_cart_items_bulk(session_id: str, items: List[Dict]) -> str:
                 )
 
             last_category = product["category"]
-            added_labels.append(f"{product['product_name']} (Qty: {qty})")
+            added_labels.append(f"{product['product_name']} (Qty: {new_qty})")
 
         if not added_labels:
             return "No items with quantity greater than 0 were selected. Please enter a quantity and try again."
@@ -459,6 +463,8 @@ def place_or_merge_order(
         return "Checkout failed: Please provide a valid 10-digit Indian Mobile Number (starting with 6-9)."
 
     with get_conn() as conn:
+        # Take the write lock before reading stock so concurrent checkouts cannot oversell.
+        conn.execute("BEGIN IMMEDIATE")
         cart_rows = conn.execute(
             """
             SELECT c.product_id, c.product_name, c.unit_price, c.quantity, c.total_amount, p.quantity AS stock
@@ -519,10 +525,10 @@ def place_or_merge_order(
                     """
                     UPDATE orders
                     SET customer_name = ?, customer_email = ?, phone_number = ?,
-                        quantity = ?, total_amount = ?
+                        unit_price = ?, quantity = ?, total_amount = ?
                     WHERE id = ?
                     """,
-                    (customer_name.strip(), email.strip(), clean_phone, merged_qty, merged_total, existing_line["id"]),
+                    (customer_name.strip(), email.strip(), clean_phone, unit_price, merged_qty, merged_total, existing_line["id"]),
                 )
             else:
                 conn.execute(
@@ -630,6 +636,8 @@ def cancel_order(order_id: str) -> str:
         return "Please provide a valid Order ID (e.g., ORD-XXXXXX) to cancel."
 
     with get_conn() as conn:
+        # Lock first so two simultaneous cancellations cannot both restore stock.
+        conn.execute("BEGIN IMMEDIATE")
         rows = conn.execute(
             """
             SELECT product_id, product_name, quantity, status

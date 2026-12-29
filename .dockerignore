@@ -8,3 +8,5 @@ __pycache__/
 .env
 Backend/Data/faiss_cache/
 Backend/Data/Output/*.xlsx
+Backend/Data/store.db*
+Backend/Data/History.txt

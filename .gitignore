@@ -11,8 +11,8 @@ __pycache__/
 # Runtime generated data
 Backend/Data/faiss_cache/
 Backend/Data/Output/*.xlsx
-Backend/Data/store.db-shm
-Backend/Data/store.db-wal
+Backend/Data/store.db*
+Backend/Data/History.txt
 
 # OS / IDE
 .vscode/

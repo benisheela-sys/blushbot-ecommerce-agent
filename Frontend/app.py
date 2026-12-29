@@ -29,9 +29,8 @@ if "messages" not in st.session_state:
         st.session_state.messages = []
 
 
-@st.cache_data(ttl=300, show_spinner=False)
 def fetch_bill_bytes(order_id: str) -> bytes | None:
-    """Fetches the latest invoice Excel bytes from disk without stale caching."""
+    """Fetch the current invoice. Not cached: cancelling or merging an order rewrites it."""
     try:
         res = requests.get(f"{BACKEND_URL}/bill/{order_id}", timeout=10)
         return res.content if res.ok else None
@@ -59,7 +58,7 @@ with st.sidebar:
             st.caption(f"Qty: {item['Quantity']} × ₹{item['UnitPrice']:.2f} = **₹{item['TotalAmount']:.2f}**")
         st.divider()
         st.markdown(f"### Subtotal: ₹{subtotal:.2f}")
-        if st.button("🗑️ Clear Cart", use_container_width=True):
+        if st.button("🗑️ Clear Cart", width="stretch"):
             try:
                 res = requests.delete(f"{BACKEND_URL}/cart/{st.session_state.session_id}", timeout=15)
                 if res.ok:
@@ -75,7 +74,7 @@ with st.sidebar:
 
     st.divider()
     st.caption(f"Session ID: `{st.session_state.session_id}`")
-    if st.button("🔄 Start New Chat", use_container_width=True):
+    if st.button("🔄 Start New Chat", width="stretch"):
         st.session_state.session_id = str(uuid.uuid4())[:8]
         st.session_state.messages = []
         st.rerun()

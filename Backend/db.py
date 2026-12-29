@@ -141,7 +141,10 @@ def get_session_history(session_id: str, limit: int = 10) -> str:
 
 
 def get_long_term_memory(session_id: str, max_entries: int = 25) -> str:
-    """Retrieve long-term memory entries from Backend/Data/History.txt."""
+    """Retrieve this session's own entries from Backend/Data/History.txt.
+
+    Never include other sessions: the log holds other customers' names, emails and orders.
+    """
     if not os.path.exists(HISTORY_FILE_PATH):
         return ""
     with open(HISTORY_FILE_PATH, "r", encoding="utf-8") as f:
@@ -150,11 +153,9 @@ def get_long_term_memory(session_id: str, max_entries: int = 25) -> str:
         return ""
 
     session_tag = f"[Session: {session_id}]"
-    session_lines = [l for l in lines if session_tag in l][-12:]
-    prior_lines = [l for l in lines if session_tag not in l][-max(0, max_entries - len(session_lines)):]
-
-    combined = prior_lines + session_lines
-    return "\n".join(combined[-max_entries:])
+    # Match the tag only in its own field, so message text cannot spoof another session.
+    session_lines = [l for l in lines if l.split("] ", 1)[-1].startswith(session_tag)]
+    return "\n".join(session_lines[-max_entries:])
 
 
 def get_session_messages(session_id: str) -> list[dict]:

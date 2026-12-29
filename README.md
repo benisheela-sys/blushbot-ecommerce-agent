@@ -12,14 +12,13 @@ BlushBot is an end-to-end AI-powered E-Commerce Storefront and Customer Support 
   - **Order Agent:** Handles cosmetic product discovery, live inventory checks, shopping cart operations (`view`, `add`, `remove`, `clear`), order placement/merging, order status tracking, and cancellations with automatic stock restoration in `store.db`.
   - **Support Agent:** Answers store policy, shipping, payment, and return FAQs strictly grounded in `Backend/Data/FAQ_Questions.txt` via FAISS semantic search, and escalates customer complaints with positive feedback via email to `beni.sheela@gmail.com`.
 - **Input & Output Domain Guardrails:** Filters all incoming user messages and outgoing agent responses (`Backend/guardrails.py`) to block off-topic or non-cosmetic queries.
-- **Long-Term Memory:** Persists every user and assistant interaction across sessions in both SQLite (`chat_history` table in `Backend/Data/store.db`) and `Backend/Data/History.txt`.
+- **Conversation Memory:** Persists every interaction, and only ever recalls the current session's own messages, in both SQLite (`chat_history` table in `Backend/Data/store.db`) and `Backend/Data/History.txt`.
 - **Interactive Streamlit Storefront:**
   - Live sidebar cart with real-time item breakdown, subtotal calculation, and one-click cart clearing.
   - Interactive product catalog tables with quantity selectors and bulk **Add Selected to Cart** actions.
   - Instant `.xlsx` invoice generation (`Backend/Data/Output/`) and download buttons synced directly with the `orders.status` database column.
 
 ---
-
 
 ## Tech Stack
 
@@ -32,6 +31,7 @@ BlushBot is an end-to-end AI-powered E-Commerce Storefront and Customer Support 
 | **Frontend UI** | Streamlit |
 | **Database & Storage** | SQLite (`Backend/Data/store.db`), OpenPyXL (`.xlsx` invoices) |
 | **Deployment** | Docker, Docker Compose, Nginx Reverse Proxy, Let's Encrypt SSL |
+
 ---
 
 ## Project Structure
@@ -85,3 +85,69 @@ SMTP_EMAIL=your_sender_gmail@gmail.com
 SMTP_PASSWORD=your_16_char_gmail_app_password
 SUPPORT_EMAIL=beni.sheela@gmail.com
 ```
+
+---
+
+## Local Development Setup
+
+1. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv venv
+   # Windows PowerShell:
+   .\venv\Scripts\Activate.ps1
+   # Linux/macOS:
+   source venv/bin/activate
+   ```
+
+2. **Install dependencies and initialize data:**
+   ```bash
+   pip install -r requirements.txt
+   python init_data.py
+   ```
+
+3. **Start the FastAPI backend (Terminal 1):**
+   ```bash
+   uvicorn Backend.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+
+4. **Start the Streamlit frontend (Terminal 2):**
+   ```bash
+   streamlit run Frontend/app.py
+   ```
+   Open [http://localhost:8501](http://localhost:8501) in your browser.
+
+---
+
+## Docker & VPS Deployment
+
+1. **Build and start containers:**
+   ```bash
+   docker compose up -d --build
+   ```
+   - `blushbot-backend` runs internally on port `8000` with a `/health` check.
+   - `blushbot-frontend` is exposed on `127.0.0.1:8505` (mapped to container port `8501`).
+
+2. **Redeploy after pushing updates to GitHub:**
+   ```bash
+   cd /opt/apps/blushbot-ecommerce-agent
+   git pull origin main
+   docker compose up -d --build
+   ```
+
+> **Customer data:** `store.db` and `History.txt` are created at runtime and are not tracked by Git.
+> When updating a server from a version that still tracked them, copy `Backend/Data` somewhere safe
+> **before** `git pull` and restore both files before starting the containers, or the pull can delete them.
+
+---
+
+## FastAPI Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Backend health check |
+| `POST` | `/chat` | Send a user message to the CrewAI multi-agent pipeline |
+| `GET` | `/history/{session_id}` | Fetch chat history for a session from `store.db` |
+| `GET` | `/cart/{session_id}` | Retrieve active cart items and subtotal |
+| `POST` | `/cart/add_bulk` | Bulk-add selected catalog quantities to the cart |
+| `DELETE` | `/cart/{session_id}` | Clear all items from the session cart |
+| `GET` | `/bill/{order_id}` | Download the generated `.xlsx` invoice for an order |
