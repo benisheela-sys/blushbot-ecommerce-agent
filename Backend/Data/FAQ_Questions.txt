@@ -68,10 +68,10 @@ A: Returns are NOT accepted for:
 
 Q: I received a damaged, defective, expired, or incorrect product. How do I return it?
 A: Raise a return request within 7 days of delivery (up to 15 days for certain categories via Customer Support):
-   1. Log in to the Blush App or Website and go to "My Orders".
-   2. Select the affected order and click "Return/Replace Product".
-   3. Choose the appropriate reason and upload supporting images if requested.
-   4. Submit the request. Once approved, a pickup will be scheduled and the product will undergo quality inspection at the warehouse.
+   1. Tell BlushBot in this chat that you want to return or replace a product, and describe the problem.
+   2. Share your Order ID (e.g., ORD-XXXXXX) and the email address or mobile number you used at checkout, so we can verify the order is yours.
+   3. BlushBot will send your request to our support team and give you a Ticket ID. The team will contact you and may ask for photos of the product.
+   4. Once approved, a pickup will be scheduled and the product will undergo quality inspection at the warehouse.
    5. Replacement is subject to stock availability; if unavailable, a refund will be processed.
 
 --------------------------------------------------------------------------------

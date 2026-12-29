@@ -60,7 +60,7 @@ def build_tools(session_id: str):
 
     @tool("cancel_order")
     def cancel_order_tool(order_id: str, contact: str) -> str:
-        """Cancel a Confirmed order and restore stock. contact must be the checkout email or mobile number the customer gave; never guess it."""
+        """Cancel a Confirmed order and restore stock. ONLY when the customer explicitly asks to cancel; NEVER for a return, replacement, refund, or a damaged, wrong, expired or missing item (use escalate_complaint). contact must be the checkout email or mobile number the customer gave; never guess it."""
         return store_tools.cancel_order(order_id=order_id, contact=contact, session_id=session_id)
 
     @tool("check_order_status")
@@ -80,7 +80,7 @@ def build_tools(session_id: str):
         customer_email: str = "",
         customer_name: str = "",
     ) -> str:
-        """Give positive customer feedback and email the issue to support. If order_id is given, customer_email must be the checkout email or mobile number the customer gave; never guess it."""
+        """Email a complaint, or a return, replacement or refund request, to the support team and get a Ticket ID. If order_id is given, customer_email must be the checkout email or mobile number the customer gave; never guess it."""
         return store_tools.escalate_complaint(
             issue_summary=issue_summary,
             order_id=order_id,
@@ -176,6 +176,10 @@ def run_support_crew(session_id: str, user_message: str) -> str:
             "order placement/billing, order tracking, or order cancellation using store.db.\n"
             "- Delegate to **Support Agent** for store policies/FAQs (strictly grounded ONLY in Backend/Data/FAQ_Questions.txt) "
             "or for escalations/complaints (respond with positive feedback and send email to beni.sheela@gmail.com).\n"
+            "- A return, replacement, refund, or a damaged, wrong, expired or missing product is NOT a cancellation: never cancel "
+            "the order for it. Delegate to **Support Agent**. For a general question, answer from the FAQ. To raise the request, "
+            "once the customer has given the Order ID, contact and problem, the Support Agent must call `escalate_complaint` "
+            "and the reply must include the Ticket ID it returned. Never invent a Ticket ID or say a request was sent without one.\n"
             "- To track, cancel, or escalate about an order, the customer must have given both the Order ID and the checkout "
             "email or mobile number in this conversation. Pass both on when delegating. If either is missing, ask for it; "
             "never guess it, and never reveal order details the tools did not return.\n"
